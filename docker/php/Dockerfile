@@ -1,4 +1,4 @@
-FROM php:8.5-fpm-alpine
+FROM php:8.5.14-fpm-alpine
 
 ARG ENABLE_XDEBUG=false
 ARG ELASTIC_APM_VERSION=1.17.0
