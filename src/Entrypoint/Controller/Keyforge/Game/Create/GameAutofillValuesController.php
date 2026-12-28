@@ -3,6 +3,7 @@
 namespace AdnanMula\Cards\Entrypoint\Controller\Keyforge\Game\Create;
 
 use AdnanMula\Cards\Domain\Model\Keyforge\Deck\KeyforgeDeckRepository;
+use AdnanMula\Cards\Domain\Model\Keyforge\Game\ValueObject\KeyforgeCompetition;
 use AdnanMula\Cards\Domain\Model\Shared\User;
 use AdnanMula\Cards\Entrypoint\Controller\Shared\Controller;
 use AdnanMula\Criteria\Criteria;
@@ -49,12 +50,18 @@ class GameAutofillValuesController extends Controller
 
         [$winnerDeckId, $loserDeckId] = $this->deckIds($game);
         [$winnerId, $winnerName, $loserId, $loserName, $firstTurnPlayer] = $this->players($user, $game);
+        $gameType = KeyforgeCompetition::TCO_COMPETITIVE;
+        $bots = ['alphaforge-1', 'DisDealer-Bot', 'DisDealer-Bot2', 'DisDealer-Bot3'];
+
+        if (in_array($game->winner()?->name, $bots, true) || in_array($game->loser()?->name, $bots, true)) {
+            $gameType = KeyforgeCompetition::TCO_CASUAL;
+        }
 
         $response = [
             'game' => [
                 'is_valid' => true,
-                'type' => 'TCO_COMPETITIVE',
-                'firstTurn' => $firstTurnPlayer,
+                'type' => $gameType->name,
+                'first_turn' => $firstTurnPlayer,
             ],
             'winner' => [
                 'id' => $winnerId,

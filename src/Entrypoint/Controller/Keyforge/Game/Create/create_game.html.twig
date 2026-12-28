@@ -467,9 +467,7 @@
                     'log': $('#log')[0].value,
                 },
             }).done(function(data) {
-                const isValid = data.game.is_valid;
-
-                if (false === isValid) {
+                if (false === data.game.is_valid) {
                     alert('Invalid or incomplete game log');
                     return;
                 }
@@ -482,8 +480,8 @@
                 const loserIsExternal = null === data.loser.id;
                 const winner = data.winner.name;
                 const loser = data.loser.name;
+                const firstTurnPlayer = data.game.first_turn;
 
-                $("#competition").val(gameType).trigger('change');
                 $('input[name="loserScore"][value="'+loserScore+'"]').prop('checked', true);
 
                 $('#winnerDeckSwitch').prop('checked', true).trigger('change');
@@ -497,6 +495,7 @@
                     $("#loserDeckId").val(loserDeckId).trigger('change');
                 }
 
+                $("#competition").val(gameType).trigger('change');
                 $('#winnerSwitch').prop('checked', winnerIsExternal).trigger('change');
                 $('#loserSwitch').prop('checked', loserIsExternal).trigger('change');
 
@@ -511,6 +510,8 @@
                 } else {
                     $('#loser').empty().append(new Option(data.loser.name, data.loser.id, true, true)).trigger('change');
                 }
+
+                $("#firstTurn").val(firstTurnPlayer).trigger('change');
             }).fail(function() {
                 alert('Error');
             });
