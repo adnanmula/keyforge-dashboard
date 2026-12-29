@@ -26,6 +26,7 @@ final class KeyforgeGame implements \JsonSerializable
         private ?Uuid $createdBy,
         private ?Uuid $logId = null,
         private ?array $logStats = null,
+        private ?KeyforgeGameLog $gameLog = null,
     ) {}
 
     public function id(): Uuid
@@ -116,6 +117,11 @@ final class KeyforgeGame implements \JsonSerializable
     public function logStats(): ?array
     {
         return $this->logStats;
+    }
+
+    public function gameLog(): ?KeyforgeGameLog
+    {
+        return $this->gameLog;
     }
 
     public function isSoloPlay(): bool

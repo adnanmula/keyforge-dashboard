@@ -56,28 +56,6 @@ final class KeyforgeGameDbalRepository extends DbalRepository implements Keyforg
         return $result[0] ?? null;
     }
 
-    public function all(?int $offset = null, ?int $limit = null): array
-    {
-        $builder = $this->connection->createQueryBuilder();
-
-        $query = $builder->select('a.*')
-            ->from(self::TABLE, 'a')
-            ->orderBy('a.date', 'DESC')
-            ->addOrderBy('a.created_at', 'DESC');
-
-        if (null !== $offset) {
-            $query->setFirstResult($offset);
-        }
-
-        if (null !== $limit) {
-            $query->setMaxResults($limit);
-        }
-
-        $result = $query->executeQuery()->fetchAllAssociative();
-
-        return \array_map(fn (array $game) => $this->map($game), $result);
-    }
-
     public function count(Criteria $criteria): int
     {
         $builder = $this->connection->createQueryBuilder();
@@ -236,44 +214,6 @@ final class KeyforgeGameDbalRepository extends DbalRepository implements Keyforg
         $stmt->executeStatement();
     }
 
-    public function gameLog(Uuid $id): ?KeyforgeGameLog
-    {
-        $log = $this->connection->createQueryBuilder()
-            ->select('a.*')
-            ->from(self::TABLE_GAME_LOG, 'a')
-            ->where('a.id = :id')
-            ->setParameter('id', $id->value())
-            ->executeQuery()
-            ->fetchAssociative();
-
-        if (false === $log) {
-            return null;
-        }
-
-        return $this->mapGameLog($log);
-    }
-
-    public function allLogs(?int $offset = null, ?int $limit = null): array
-    {
-        $builder = $this->connection->createQueryBuilder();
-
-        $query = $builder->select('a.*')
-            ->from(self::TABLE_GAME_LOG, 'a')
-            ->orderBy('a.created_at', 'ASC');
-
-        if (null !== $offset) {
-            $query->setFirstResult($offset);
-        }
-
-        if (null !== $limit) {
-            $query->setMaxResults($limit);
-        }
-
-        $result = $query->executeQuery()->fetchAllAssociative();
-
-        return \array_map(fn (array $log) => $this->mapGameLog($log), $result);
-    }
-
     private function map(array $game): KeyforgeGame
     {
         $score = Json::decode($game['score']);
@@ -311,13 +251,18 @@ final class KeyforgeGameDbalRepository extends DbalRepository implements Keyforg
             Uuid::fromNullable($game['created_by']),
             Uuid::fromNullable($game['log_id']),
             $logStats,
+            $this->mapGameLog($game),
         );
     }
 
-    private function mapGameLog(array $log): KeyforgeGameLog
+    private function mapGameLog(array $log): ?KeyforgeGameLog
     {
+        if (null === ($log['log_id'] ?? null)) {
+            return null;
+        }
+
         return new KeyforgeGameLog(
-            Uuid::from($log['id']),
+            Uuid::from($log['log_id']),
             Uuid::fromNullable($log['game_id']),
             Json::decode($log['log']),
             Uuid::fromNullable($log['created_by']),

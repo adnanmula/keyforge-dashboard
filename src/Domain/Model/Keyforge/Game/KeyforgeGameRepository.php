@@ -12,9 +12,6 @@ interface KeyforgeGameRepository
 
     public function searchOne(Criteria $criteria): ?KeyforgeGame;
 
-    /** @return array<KeyforgeGame> */
-    public function all(?int $offset = null, ?int $limit = null): array;
-
     public function count(Criteria $criteria): int;
 
     public function save(KeyforgeGame $game): void;
@@ -22,9 +19,4 @@ interface KeyforgeGameRepository
     public function remove(Uuid $id): void;
 
     public function saveLog(KeyforgeGameLog $gameLog): void;
-
-    public function gameLog(Uuid $id): ?KeyforgeGameLog;
-
-    /** @return array<KeyforgeGameLog> */
-    public function allLogs(?int $offset = null, ?int $limit = null): array;
 }
