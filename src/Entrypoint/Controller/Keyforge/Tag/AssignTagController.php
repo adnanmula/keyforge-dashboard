@@ -17,7 +17,7 @@ final class AssignTagController extends Controller
 
         $this->bus->dispatch(new AssignTagToDeckCommand(
             $request->request->get('deckId'),
-            $request->request->get('tagId') ?? [],
+            $request->request->all()['tagId'] ?? [],
         ));
 
         return new Response('', Response::HTTP_OK);
